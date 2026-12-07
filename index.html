@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Havi egyenleg</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14222E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Egyenleg">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#EEF3F5;--card:#fff;--ink:#14222E;--mute:#5E6F7B;--line:#DCE5EA;--inc:#14805F;--exp:#C2415A;--btn:#14222E;--on-btn:#fff;--track:#CFE6DF;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1A22;--card:#17252F;--ink:#E8F0F3;--mute:#93A5B1;--line:#263843;--inc:#4FC7A0;--exp:#F0748B;--btn:#E8F0F3;--on-btn:#0F1A22;--track:#1E3A37;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1A22;--card:#17252F;--ink:#E8F0F3;--mute:#93A5B1;--line:#263843;--inc:#4FC7A0;--exp:#F0748B;--btn:#E8F0F3;--on-btn:#0F1A22;--track:#1E3A37;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:480px;margin:0 auto;padding:16px 16px 120px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--inc);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.top h1{font-size:18px;font-weight:800;margin:0;text-transform:capitalize}
+.nav{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:22px;line-height:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.hero .lbl{color:var(--mute);font-size:14px;font-weight:600}
+.hero .big{font-size:46px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:2px 0 14px;line-height:1.1}
+.big.neg{color:var(--exp)}
+.meter{height:12px;border-radius:99px;background:var(--track);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--exp);border-radius:99px;transition:width .4s}
+.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:16px}
+.two b{display:block;font-size:15px;font-variant-numeric:tabular-nums}
+.two span{font-size:13px;color:var(--mute);font-weight:600}
+.two .i b{color:var(--inc)}.two .e b{color:var(--exp)}
+h2{font-size:16px;font-weight:800;margin:26px 4px 10px}
+.stack{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:2px;margin-bottom:14px}
+.stack i{display:block;height:100%}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.dot{width:12px;height:12px;border-radius:4px;flex:none}
+.row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .n small{display:block;color:var(--mute);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+.row .a{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .a.i{color:var(--inc)}
+.pct{color:var(--mute);font-size:13px;width:38px;text-align:right}
+.day{color:var(--mute);font-size:13px;font-weight:600;margin:16px 4px 4px}
+.del{border:0;background:none;color:var(--mute);font-size:13px;padding:6px 4px}
+.empty{color:var(--mute);padding:8px 0}
+.fab{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);height:58px;padding:0 24px;border:0;border-radius:99px;background:var(--btn);color:var(--on-btn);font-weight:800;font-size:17px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.ov{position:fixed;inset:0;background:rgba(10,20,28,.5);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.ov.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom,0px) + 18px);max-height:92%;overflow:auto}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:14px;padding:4px;margin-bottom:14px}
+.seg button{border:0;background:none;padding:10px;border-radius:11px;font-weight:700;color:var(--mute)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.amt{display:flex;align-items:baseline;gap:8px;border-bottom:2px solid var(--line);padding-bottom:6px;margin-bottom:14px}
+.amt input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:800 40px Manrope,system-ui,sans-serif;letter-spacing:-.02em;outline:none;width:100%}
+.amt span{font-size:20px;font-weight:700;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.chips button[aria-pressed="true"]{background:var(--btn);color:var(--on-btn);border-color:var(--btn)}
+.f{display:grid;grid-template-columns:1fr 150px;gap:10px;margin-bottom:14px}
+.f input{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:11px 12px;font:inherit}
+.save{width:100%;height:54px;border:0;border-radius:16px;background:var(--btn);color:var(--on-btn);font-weight:800;font-size:17px}
+.err{color:var(--exp);font-size:14px;min-height:20px;margin:0 0 6px}
+.statbtn{width:100%;height:52px;margin-top:14px;border:1px solid var(--line);background:var(--card);border-radius:16px;font-weight:800}
+.shead{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}
+.shead b{font-size:18px;font-weight:800;text-transform:capitalize}
+.sheet h3{font-size:15px;font-weight:800;margin:18px 0 6px}
+.sheet svg{width:100%;height:auto;display:block}
+.ax{fill:var(--mute);font:600 10px Manrope,system-ui,sans-serif}
+.axv{fill:var(--ink);font:800 11px Manrope,system-ui,sans-serif}
+.leg{display:flex;gap:16px;font-size:13px;color:var(--mute);font-weight:600;margin-top:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.item{width:100%;background:none;border:0;border-top:1px solid var(--line);text-align:left;color:inherit;padding:10px 0}
+.dh+.item{border-top:0}
+.dg+.dg{border-top:1px solid var(--line)}
+.dh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:12px 0 8px;text-align:left;color:inherit}
+.dh .dn{font-weight:800;text-transform:capitalize;flex:1}
+.dh .dc{color:var(--mute);font-size:12.5px}
+.dh .dt{font-weight:700;font-variant-numeric:tabular-nums}
+.dt.i{color:var(--inc)}.dt.e{color:var(--exp)}
+.chev{width:14px;color:var(--mute)}
+.sheet textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:11px 12px;font:inherit;resize:none}
+.meta{color:var(--mute);font-size:13px;margin:8px 0}
+.rm{width:100%;height:48px;margin-top:10px;border:1px solid var(--exp);background:none;color:var(--exp);border-radius:16px;font-weight:800}
+.rm.sure{background:var(--exp);color:#fff}
+.bhl{font-size:13px;font-weight:600;color:var(--mute)}
+.bhv{font-size:32px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.bhs{font-size:13px;color:var(--mute);font-weight:600;text-transform:capitalize}
+.plot{position:relative;margin-top:12px}
+.cols{display:flex;gap:8px;height:166px;padding-right:72px;position:relative;z-index:1}
+.ln{position:absolute;left:0;right:72px;border-top:1px dashed var(--line);z-index:0}
+.gl{position:absolute;right:0;font-size:11px;color:var(--mute);font-weight:600}
+.bc{flex:1;border:0;background:none;display:flex;flex-direction:column;padding:0;opacity:.4;color:inherit}
+.bc.on{opacity:1}
+.stk{flex:1;display:flex;flex-direction:column-reverse;border-bottom:2px solid var(--line);overflow:hidden;border-radius:6px 6px 0 0}
+.stk i{display:block;flex:none;width:100%}
+.bc small{height:22px;line-height:22px;font-size:12px;font-weight:600;color:var(--mute);text-transform:capitalize}
+.bc.on small{color:var(--ink)}
+.btnrow{display:flex;gap:10px;margin-top:14px}
+.btnrow .statbtn{margin-top:0;flex:1}
+.newc{display:flex;gap:8px;margin:-4px 0 14px}
+.newc[hidden]{display:none}
+.newc input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:11px 12px;font:inherit}
+.newc button{border:0;border-radius:12px;background:var(--btn);color:var(--on-btn);font-weight:700;padding:0 16px}
+.chips button.addc{border-style:dashed;color:var(--mute)}
+.gbox{display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:16px;padding:14px 16px;margin-top:16px;font-weight:700}
+.gbox b{font-size:20px;font-variant-numeric:tabular-nums}
+.gbox.ok{background:var(--track);color:var(--inc)}
+.gbox.over{background:var(--exp);color:#fff}
+@media (prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <button class="nav" id="prev" aria-label="Előző hónap">‹</button>
+    <h1 id="mname"></h1>
+    <button class="nav" id="next" aria-label="Következő hónap">›</button>
+  </div>
+  <section class="card hero">
+    <div class="lbl">Ennyi maradt</div>
+    <div class="big" id="left"></div>
+    <div class="meter" aria-hidden="true"><i id="bar"></i></div>
+    <div class="two">
+      <div class="c"><span>Átvitt</span><b id="car"></b></div>
+      <div class="i"><span>Bevétel</span><b id="inc"></b></div>
+      <div class="e"><span>Kiadás</span><b id="exp"></b></div>
+    </div>
+  </section>
+  <div class="btnrow"><button class="statbtn" id="stat">Statisztika</button><button class="statbtn" id="goal">Megtakarítási cél</button></div>
+  <h2>Mire ment a pénz</h2>
+  <section class="card" id="cats"></section>
+  <h2>Tételek</h2>
+  <section class="card" id="list"></section>
+</main>
+<button class="fab" id="add">+ Új tétel</button>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Új tétel">
+  <div class="sheet">
+    <div class="shead"><b id="shtitle">Új tétel</b><button class="del" id="shx">Bezárás</button></div>
+    <div class="seg">
+      <button id="mE" aria-pressed="true">Kiadás</button>
+      <button id="mI" aria-pressed="false">Bevétel</button>
+    </div>
+    <div class="amt"><input id="amount" inputmode="numeric" placeholder="0" autocomplete="off" aria-label="Összeg"><span>Ft</span></div>
+    <div class="chips" id="chips"></div>
+    <div class="newc" id="newc" hidden><input id="ncn" maxlength="24" placeholder="Kategória neve (pl. Streaming)" aria-label="Új kategória neve"><button id="nca">Hozzáadás</button></div>
+    <div class="f">
+      <input id="note" placeholder="Név (pl. cappuccino)" maxlength="60" aria-label="Név">
+      <input id="date" type="date" aria-label="Dátum">
+    </div>
+    <textarea id="cmt" rows="2" maxlength="300" placeholder="Megjegyzés (nem kötelező)" aria-label="Megjegyzés"></textarea>
+    <p class="meta" id="meta"></p>
+    <p class="err" id="err" role="alert"></p>
+    <button class="save" id="save">Mentés</button>
+    <button class="rm" id="rm" hidden>Tétel törlése</button>
+  </div>
+</div>
+
+<div class="ov" id="gov" role="dialog" aria-modal="true" aria-label="Megtakarítási cél">
+  <div class="sheet">
+    <div class="shead"><b id="gtitle"></b><button class="del" id="gx">Bezárás</button></div>
+    <div id="gbody"></div>
+  </div>
+</div>
+
+<div class="ov" id="stov" role="dialog" aria-modal="true" aria-label="Statisztika">
+  <div class="sheet">
+    <div class="shead"><b id="sttitle"></b><button class="del" id="stx">Bezárás</button></div>
+    <div id="stbody"></div>
+  </div>
+</div>
+
+<script>
+const CATS={e:[["Étel","#2F7DD1"],["Kávé és étterem","#8A5CD6"],["Közlekedés","#E0A100"],["Lakás","#1E9C94"],["Szórakozás","#D6568E"],["Vásárlás","#E2733B"],["Egészség","#4FA33F"],["Egyéb","#7B8A96"]],i:[["Fizetés","#14805F"],["Egyéb bevétel","#2F7DD1"]]};
+const KEY="havi-egyenleg-v1";
+const CKEY="havi-egyenleg-cats";let custom={e:[],i:[]};
+try{const c=JSON.parse(localStorage.getItem(CKEY));if(c)custom={e:c.e||[],i:c.i||[]}}catch(e){}
+["e","i"].forEach(t=>custom[t].forEach(x=>CATS[t].push(x)));
+let tx=[];
+try{tx=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){tx=[]}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(tx))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ft=n=>new Intl.NumberFormat("hu-HU").format(Math.round(Math.abs(n)))+" Ft";
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let ym=today().slice(0,7);
+let mode="e",cat=CATS.e[0][0];
+const color=(t,c)=>(CATS[t].find(x=>x[0]===c)||[0,"#7B8A96"])[1];
+
+function render(){
+  const [y,m]=ym.split("-").map(Number);
+  $("mname").textContent=new Date(y,m-1,1).toLocaleDateString("hu-HU",{year:"numeric",month:"long"});
+  const items=tx.filter(t=>t.d.startsWith(ym)).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
+  const inc=items.filter(t=>t.t==="i").reduce((s,t)=>s+t.a,0);
+  const exp=items.filter(t=>t.t==="e").reduce((s,t)=>s+t.a,0);
+  const carry=tx.filter(t=>t.d<ym+"-01").reduce((s,t)=>s+(t.t==="i"?t.a:-t.a),0);
+  const left=carry+inc-exp;
+  $("inc").textContent=ft(inc);$("exp").textContent=ft(exp);
+  const car=$("car");car.textContent=(carry<0?"−":"")+ft(carry);car.style.color=carry<0?"var(--exp)":"";
+  const big=$("left");big.textContent=(left<0?"−":"")+ft(left);big.classList.toggle("neg",left<0);
+  $("bar").style.width=(carry+inc>0?Math.min(100,exp/(carry+inc)*100):(exp>0?100:0))+"%";
+  const by={};items.filter(t=>t.t==="e").forEach(t=>by[t.c]=(by[t.c]||0)+t.a);
+  const rows=Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  $("cats").innerHTML=rows.length?
+    '<div class="stack">'+rows.map(([c,v])=>`<i style="width:${v/exp*100}%;background:${color("e",c)}"></i>`).join("")+"</div>"+
+    rows.map(([c,v])=>`<div class="row"><span class="dot" style="background:${color("e",c)}"></span><span class="n">${esc(c)}</span><span class="a">${ft(v)}</span><span class="pct">${Math.round(v/exp*100)}%</span></div>`).join("")
+    :'<div class="empty">Még nincs kiadás ebben a hónapban. Koppints az „Új tétel” gombra, és írd be az elsőt.</div>';
+  const groups={};items.forEach(t=>{(groups[t.d]=groups[t.d]||[]).push(t)});
+  let html="";
+  Object.keys(groups).sort().reverse().forEach(d=>{
+    const g=groups[d];const open=d in fold?fold[d]:d===today();
+    const net=g.reduce((s,t)=>s+(t.t==="i"?t.a:-t.a),0);
+    const lab=new Date(d+"T12:00:00").toLocaleDateString("hu-HU",{month:"long",day:"numeric",weekday:"short"});
+    html+=`<div class="dg"><button class="dh" data-d="${d}" aria-expanded="${open}"><span class="chev">${open?"▾":"▸"}</span><span class="dn">${lab}</span><span class="dc">${g.length} tétel</span><span class="dt ${net<0?"e":"i"}">${net<0?"−":"+"}${ft(net)}</span></button>`;
+    if(open)html+=g.map(t=>`<button class="row item" data-id="${t.id}"><span class="dot" style="background:${color(t.t,t.c)}"></span><span class="n">${esc(t.n||t.c)}<small>${esc(t.c)}${t.m?" – "+esc(t.m):""}</small></span><span class="a ${t.t}">${t.t==="i"?"+":"−"}${ft(t.a)}</span></button>`).join("");
+    html+="</div>";
+  });
+  $("list").innerHTML=html||'<div class="empty">Itt jelennek meg a tételeid.</div>';
+}
+
+function chips(){
+  $("chips").innerHTML=CATS[mode].map(([c,col])=>`<button data-c="${esc(c)}" aria-pressed="${c===cat}"><span class="dot" style="background:${col}"></span>${esc(c)}</button>`).join("")+'<button class="addc" data-add="1">+ Új kategória</button>';
+}
+function setMode(m){mode=m;cat=CATS[m][0][0];$("mE").setAttribute("aria-pressed",m==="e");$("mI").setAttribute("aria-pressed",m==="i");chips()}
+let editId=null;
+function openSheet(id){
+  const it=id?tx.find(t=>t.id===id):null;
+  editId=it?it.id:null;
+  setMode(it?it.t:"e");
+  if(it){cat=it.c;chips()}
+  $("shtitle").textContent=it?"Tétel szerkesztése":"Új tétel";
+  $("amount").value=it?fmtAmt(String(Math.round(it.a))):"";
+  $("note").value=it?(it.n||""):"";
+  $("cmt").value=it?(it.m||""):"";
+  const [yy,mm]=ym.split("-").map(Number);
+  $("date").value=it?it.d:(today().startsWith(ym)?today():ym+"-"+String(new Date(yy,mm,0).getDate()).padStart(2,"0"));
+  $("meta").textContent=it?"Rögzítve: "+new Date(it.id).toLocaleString("hu-HU",{dateStyle:"medium",timeStyle:"short"}):"";
+  $("err").textContent="";
+  $("newc").hidden=true;const rm=$("rm");rm.hidden=!it;rm.classList.remove("sure");rm.textContent="Tétel törlése";
+  $("ov").classList.add("on");
+  if(!it)setTimeout(()=>$("amount").focus(),50);
+}
+function closeSheet(){$("ov").classList.remove("on")}
+
+$("add").onclick=()=>openSheet();
+$("ov").onclick=e=>{if(e.target===$("ov"))closeSheet()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+$("mE").onclick=()=>setMode("e");$("mI").onclick=()=>setMode("i");
+$("chips").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.add){$("newc").hidden=false;$("ncn").focus();return}cat=b.dataset.c;chips()};
+$("save").onclick=()=>{
+  const a=parseInt($("amount").value.replace(/\D/g,""),10);
+  if(!(a>0)){$("err").textContent="Adj meg egy összeget, ami nagyobb nullánál.";return}
+  const d=$("date").value||today();
+  if(editId){const it=tx.find(t=>t.id===editId);if(it){it.t=mode;it.a=a;it.c=cat;it.n=$("note").value.trim();it.m=$("cmt").value.trim();it.d=d}}
+  else tx.push({id:Date.now(),t:mode,a:a,c:cat,n:$("note").value.trim(),m:$("cmt").value.trim(),d:d});
+  persist();ym=d.slice(0,7);closeSheet();render();
+};
+$("amount").addEventListener("keydown",e=>{if(e.key==="Enter")$("save").click()});
+const FKEY="havi-egyenleg-fold";let fold={};
+try{fold=JSON.parse(localStorage.getItem(FKEY))||{}}catch(e){fold={}}
+$("list").onclick=e=>{
+  const h=e.target.closest(".dh");
+  if(h){const d=h.dataset.d;fold[d]=h.getAttribute("aria-expanded")!=="true";try{localStorage.setItem(FKEY,JSON.stringify(fold))}catch(_){}render();return}
+  const r=e.target.closest(".item");if(r)openSheet(Number(r.dataset.id));
+};
+$("shx").onclick=closeSheet;
+$("rm").onclick=()=>{const b=$("rm");if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="Biztosan törlöd? Koppints még egyszer";return}
+  tx=tx.filter(t=>t.id!==editId);persist();closeSheet();render()};
+function shift(n){const [y,m]=ym.split("-").map(Number);const d=new Date(y,m-1+n,1);ym=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");render()}
+$("prev").onclick=()=>shift(-1);$("next").onclick=()=>shift(1);
+
+const sg=v=>(v<0?"−":"")+ft(v);
+function lineChart(){
+  const [y,m]=ym.split("-").map(Number);
+  const n=new Date(y,m,0).getDate();
+  const t0=today();const last=t0.startsWith(ym)?Number(t0.slice(8)):n;
+  const net=Array(n+1).fill(0);
+  tx.filter(t=>t.d.startsWith(ym)).forEach(t=>{net[Number(t.d.slice(8))]+=t.t==="i"?t.a:-t.a});
+  let c=tx.filter(t=>t.d<ym+"-01").reduce((s,t)=>s+(t.t==="i"?t.a:-t.a),0);const pts=[];for(let d=1;d<=last;d++){c+=net[d];pts.push(c)}
+  const W=340,H=170,L=10,R=10,T=22,B=22;
+  const lo=Math.min(0,...pts);let hi=Math.max(0,...pts);if(hi===lo)hi=lo+1;
+  const X=d=>L+(d-1)/(n-1)*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+  const line=pts.map((v,i)=>(i?"L":"M")+X(i+1).toFixed(1)+" "+Y(v).toFixed(1)).join(" ");
+  const area=line+` L${X(last).toFixed(1)} ${Y(0).toFixed(1)} L${X(1).toFixed(1)} ${Y(0).toFixed(1)} Z`;
+  const fin=pts[pts.length-1];
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Az egyenleg alakulása a hónapban">
+    <line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)" stroke-dasharray="4 4"/>
+    <path d="${area}" fill="var(--inc)" opacity=".14"/>
+    <path d="${line}" fill="none" stroke="var(--inc)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${X(last)}" cy="${Y(fin)}" r="5" fill="var(--inc)"/>
+    <text class="axv" x="${Math.min(X(last),W-R)}" y="${Y(fin)-10}" text-anchor="end">${sg(fin)}</text>
+    <text class="ax" x="${L}" y="${H-6}">1.</text>
+    <text class="ax" x="${W/2}" y="${H-6}" text-anchor="middle">${Math.round(n/2)}.</text>
+    <text class="ax" x="${W-R}" y="${H-6}" text-anchor="end">${n}.</text></svg>`;
+}
+function barChartOld(){
+  const [y,m]=ym.split("-").map(Number);
+  const ms=[];
+  for(let k=5;k>=0;k--){
+    const d=new Date(y,m-1-k,1);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+    const it=tx.filter(t=>t.d.startsWith(key));
+    ms.push({l:d.toLocaleDateString("hu-HU",{month:"short"}),i:it.filter(t=>t.t==="i").reduce((s,t)=>s+t.a,0),e:it.filter(t=>t.t==="e").reduce((s,t)=>s+t.a,0)});
+  }
+  const W=340,H=170,B=22,T=10;
+  const mx=Math.max(1,...ms.map(o=>Math.max(o.i,o.e)));
+  const gw=W/6,bw=14,hh=v=>v/mx*(H-B-T);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bevétel és kiadás az elmúlt hat hónapban">
+    <line x1="0" x2="${W}" y1="${H-B}" y2="${H-B}" stroke="var(--line)"/>`+
+    ms.map((o,k)=>{const cx=gw*k+gw/2;return `<rect x="${cx-bw-1}" y="${H-B-hh(o.i)}" width="${bw}" height="${hh(o.i)}" rx="4" fill="var(--inc)"/><rect x="${cx+1}" y="${H-B-hh(o.e)}" width="${bw}" height="${hh(o.e)}" rx="4" fill="var(--exp)"/><text class="ax" x="${cx}" y="${H-6}" text-anchor="middle">${esc(o.l)}</text>`}).join("")+"</svg>";
+}
+function openStats(){
+  const [y,m]=ym.split("-").map(Number);
+  $("sttitle").textContent=new Date(y,m-1,1).toLocaleDateString("hu-HU",{year:"numeric",month:"long"});
+  const items=tx.filter(t=>t.d.startsWith(ym)&&t.t==="e");
+  const t0=today();const days=t0.startsWith(ym)?Number(t0.slice(8)):new Date(y,m,0).getDate();
+  const sum=items.reduce((s,t)=>s+t.a,0);
+  const by={};items.forEach(t=>by[t.c]=(by[t.c]||0)+t.a);
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+  const big=items.slice().sort((a,b)=>b.a-a.a)[0];
+  const facts=items.length?`<h3>Összefoglaló</h3>
+    <div class="row"><span class="n">Átlagos napi kiadás</span><span class="a">${ft(sum/days)}</span></div>
+    <div class="row"><span class="n">Legtöbbet erre költöttél<small>${esc(top[0])}</small></span><span class="a">${ft(top[1])}</span></div>
+    <div class="row"><span class="n">Legnagyobb tétel<small>${esc(big.n||big.c)}</small></span><span class="a">${ft(big.a)}</span></div>`
+    :'<p class="empty">Ebben a hónapban még nincs kiadás, ezért az összefoglaló üres.</p>';
+  $("stbody").innerHTML=`<h3>Az egyenleg alakulása a hónapban</h3>${lineChart()}
+    <h3>Mire ment a pénz</h3>${pieChart()}
+    <h3>Elmúlt hat hónap</h3><div id="bh"></div><div id="bars"></div>
+    ${facts}`;
+  initBars();
+  $("stov").classList.add("on");
+}
+function monthData(key){
+  const it=tx.filter(t=>t.d.startsWith(key));
+  const by={};it.filter(t=>t.t==="e").forEach(t=>by[t.c]=(by[t.c]||0)+t.a);
+  return {by:by,e:Object.values(by).reduce((s,v)=>s+v,0),i:it.filter(t=>t.t==="i").reduce((s,t)=>s+t.a,0)};
+}
+function pieChart(){
+  const md=monthData(ym);
+  const rows=Object.entries(md.by).sort((a,b)=>b[1]-a[1]);
+  if(!rows.length)return '<p class="empty">Ebben a hónapban még nincs kiadás.</p>';
+  const r=45,C=2*Math.PI*r;let off=0;
+  const segs=rows.map(([c,v])=>{const len=v/md.e*C;const s=`<circle cx="100" cy="100" r="${r}" fill="none" stroke="${color("e",c)}" stroke-width="90" stroke-dasharray="${len.toFixed(2)} ${(C-len).toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 100 100)"/>`;off+=len;return s}).join("");
+  const leg=rows.map(([c,v])=>`<div class="row"><span class="dot" style="background:${color("e",c)}"></span><span class="n">${esc(c)}</span><span class="a">${ft(v)}</span><span class="pct">${Math.round(v/md.e*100)}%</span></div>`).join("");
+  return `<svg viewBox="0 0 200 200" style="max-width:230px;margin:8px auto 12px" role="img" aria-label="A kiadások megoszlása kategóriák szerint">${segs}</svg>${leg}`;
+}
+let stM=[],stSel=5;
+function initBars(){
+  const [y,m]=ym.split("-").map(Number);
+  stM=[];
+  for(let k=5;k>=0;k--){
+    const d=new Date(y,m-1-k,1);const key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+    const md=monthData(key);md.l=d.toLocaleDateString("hu-HU",{month:"short"});md.full=d.toLocaleDateString("hu-HU",{year:"numeric",month:"long"});stM.push(md);
+  }
+  stSel=5;drawBars();
+}
+function drawBars(){
+  const mx=Math.max(1,...stM.map(o=>o.e));
+  const cols=stM.map((o,k)=>{
+    const segs=Object.entries(o.by).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<i style="height:${v/mx*100}%;background:${color("e",c)}"></i>`).join("");
+    return `<button class="bc${k===stSel?" on":""}" data-k="${k}" aria-pressed="${k===stSel}" aria-label="${esc(o.full)}: ${ft(o.e)}"><span class="stk">${segs}</span><small>${esc(o.l)}</small></button>`;
+  }).join("");
+  const o=stM[stSel];
+  $("bh").innerHTML=`<div class="bhl">Kiadás</div><div class="bhv">${ft(o.e)}</div><div class="bhs">${esc(o.full)}</div><div class="bhs" style="text-transform:none">Bevétel: ${ft(o.i)}</div>`;
+  $("bars").innerHTML=`<div class="plot"><i class="ln" style="top:0"></i><i class="ln" style="top:72px"></i><i class="ln" style="top:144px"></i><span class="gl" style="top:-8px">${ft(mx)}</span><span class="gl" style="top:64px">${ft(mx/2)}</span><div class="cols">${cols}</div></div>`;
+}
+document.addEventListener("click",e=>{const b=e.target.closest(".bc");if(b){stSel=Number(b.dataset.k);drawBars()}});
+function fmtAmt(v){const d=v.replace(/\D/g,"").replace(/^0+(?=\d)/,"");return d.replace(/\B(?=(\d{3})+(?!\d))/g,".")}
+$("amount").addEventListener("input",e=>{e.target.value=fmtAmt(e.target.value)});
+function addCat(){
+  const n=$("ncn").value.trim().slice(0,24);if(!n)return;
+  const ex=CATS[mode].find(x=>x[0].toLowerCase()===n.toLowerCase());
+  if(ex)cat=ex[0];
+  else{
+    const pal=["#C2415A","#0E8FA6","#9A6B2F","#5B6CCB","#B5409E","#3F8F5A","#D17A00","#6B7B8C"];
+    const col=pal[custom[mode].length%pal.length];
+    CATS[mode].push([n,col]);custom[mode].push([n,col]);
+    try{localStorage.setItem(CKEY,JSON.stringify(custom))}catch(e){}
+    cat=n;
+  }
+  $("ncn").value="";$("newc").hidden=true;chips();
+}
+$("nca").onclick=addCat;
+$("ncn").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addCat()}});
+
+const GKEY="havi-egyenleg-goals";let goals={};
+try{goals=JSON.parse(localStorage.getItem(GKEY))||{}}catch(e){goals={}}
+function goalFor(key){const ks=Object.keys(goals).filter(k=>k<=key).sort();return ks.length?goals[ks[ks.length-1]]:0}
+function openGoal(){
+  const [y,m]=ym.split("-").map(Number);
+  $("gtitle").textContent=new Date(y,m-1,1).toLocaleDateString("hu-HU",{year:"numeric",month:"long"});
+  const g=goalFor(ym);
+  $("gbody").innerHTML=`<h3>Havi megtakarítási cél</h3><div class="amt"><input id="gin" inputmode="numeric" autocomplete="off" placeholder="0" value="${g?fmtAmt(String(g)):""}" aria-label="Havi cél"><span>Ft</span></div><button class="save" id="gsave">Cél mentése</button><div id="gres"></div>`;
+  $("gin").addEventListener("input",e=>{e.target.value=fmtAmt(e.target.value)});
+  $("gsave").onclick=()=>{const v=parseInt($("gin").value.replace(/\D/g,""),10)||0;goals[ym]=v;try{localStorage.setItem(GKEY,JSON.stringify(goals))}catch(e){}drawGoal()};
+  drawGoal();$("gov").classList.add("on");
+}
+function drawGoal(){
+  const g=goalFor(ym);
+  if(!g){$("gres").innerHTML='<p class="empty">Add meg, mennyit szeretnél félretenni ebben a hónapban.</p>';return}
+  const it=tx.filter(t=>t.d.startsWith(ym));
+  const inc=it.filter(t=>t.t==="i").reduce((s,t)=>s+t.a,0);
+  const exp=it.filter(t=>t.t==="e").reduce((s,t)=>s+t.a,0);
+  const saved=inc-exp;
+  const pct=Math.max(0,Math.min(100,saved/g*100));
+  const room=inc-g-exp;
+  let line;
+  if(inc===0)line='<p class="empty">Ebben a hónapban még nincs bevétel, ezért a költési keretet nem tudom kiszámolni. Rögzítsd a fizetésed.</p>';
+  else if(room>=0)line=`<div class="gbox ok"><span>Még ennyit költhetsz</span><b>${ft(room)}</b></div>`;
+  else line=`<div class="gbox over"><span>Ennyivel léptél át a keretet</span><b>${ft(room)}</b></div>`;
+  $("gres").innerHTML=`<h3>Hol tartasz</h3><div class="bhl">Eddig megtakarítva</div><div class="bhv">${sg(saved)}</div><div class="meter" style="margin:10px 0 6px"><i style="width:${pct}%;background:var(--inc)"></i></div><div class="bhs" style="text-transform:none">${Math.round(pct)}% a ${ft(g)} célból${saved>=g?", a cél teljesült":""}</div><div class="two" style="grid-template-columns:1fr 1fr"><div class="i"><span>Bevétel</span><b>${ft(inc)}</b></div><div class="e"><span>Kiadás</span><b>${ft(exp)}</b></div></div>${line}`;
+}
+$("goal").onclick=openGoal;
+$("gx").onclick=()=>$("gov").classList.remove("on");
+$("gov").onclick=e=>{if(e.target===$("gov"))$("gov").classList.remove("on")};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("gov").classList.remove("on")});
+$("stat").onclick=openStats;
+$("stx").onclick=()=>$("stov").classList.remove("on");
+$("stov").onclick=e=>{if(e.target===$("stov"))$("stov").classList.remove("on")};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("stov").classList.remove("on")});
+try{if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
+render();
+</script>
+</body>
+</html>
